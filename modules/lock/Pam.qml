@@ -198,15 +198,14 @@ Scope {
         }
 
         function onEnableFaceAuthChanged(): void {
-            if (!GlobalConfig.lock.enableFaceAuth && face.active)
+            if (!GlobalConfig.lock.enableFaceAuth)
                 face.abort();
             else if (root.lock.secure)
                 face.checkAvailable();
         }
 
         function onFaceAuthProviderChanged(): void {
-            if (face.active)
-                face.abort();
+            face.abort();
             if (root.lock.secure)
                 face.checkAvailable();
         }
@@ -240,10 +239,12 @@ Scope {
         }
 
         function start(): void {
-            pam.start();
+            if (canAttempt)
+                pam.start();
         }
 
         function abort(): void {
+            errorRetry.stop();
             pam.abort();
         }
 
@@ -259,7 +260,7 @@ Scope {
             configDirectory: Quickshell.shellPath("assets/pam.d")
 
             onCompleted: res => {
-                if (!ctx.available)
+                if (!ctx.canAttempt)
                     return;
 
                 if (res === PamResult.Success)
@@ -271,7 +272,7 @@ Scope {
                     ctx.state = Pam.Error;
                     ctx.errorTries++;
                     if (ctx.errorTries < 5) {
-                        abort();
+                        ctx.abort();
                         errorRetry.restart();
                     }
                 } else if (res === PamResult.MaxTries || res === PamResult.Failed) {
@@ -279,10 +280,10 @@ Scope {
                     if (ctx.tries < ctx.maxTries) {
                         ctx.state = Pam.Failed;
                         if (ctx.retryOnFail)
-                            start();
+                            ctx.start();
                     } else {
                         ctx.state = Pam.MaxTries;
-                        abort();
+                        ctx.abort();
                     }
                 }
 
@@ -311,7 +312,7 @@ Scope {
             id: errorRetry
 
             interval: 800
-            onTriggered: pam.start()
+            onTriggered: ctx.start()
         }
 
         Timer {
