@@ -16,12 +16,17 @@ Variants {
 
         required property ShellScreen modelData
 
+        readonly property bool ambient: contentItem.Config.background.desktopClock.enabled && contentItem.Config.background.desktopClock.ambient
+        readonly property rect pickerRect: wallpaper.item?.pickerRect ?? Qt.rect(0, 0, 0, 0)
+
         screen: modelData
         name: "background"
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: contentItem.Config.background.wallpaperEnabled ? WlrLayer.Background : WlrLayer.Bottom
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         color: contentItem.Config.background.wallpaperEnabled ? "black" : "transparent"
         surfaceFormat.opaque: false
+        mask: ambient ? ambientMask : null
 
         anchors.top: true
         anchors.bottom: true
@@ -155,11 +160,32 @@ Variants {
                 AnchorAnim {}
             }
 
-            sourceComponent: DesktopClock {
-                wallpaper: behindClock
-                absX: clockLoader.x
-                absY: clockLoader.y
+            sourceComponent: Config.background.desktopClock.ambient ? ambientClock : defaultClock
+
+            Component {
+                id: defaultClock
+
+                DesktopClock {
+                    wallpaper: behindClock
+                    absX: clockLoader.x
+                    absY: clockLoader.y
+                }
             }
+
+            Component {
+                id: ambientClock
+
+                AmbientClock {}
+            }
+        }
+
+        Region {
+            id: ambientMask
+
+            x: win.pickerRect.x
+            y: win.pickerRect.y
+            width: win.pickerRect.width
+            height: win.pickerRect.height
         }
     }
 }

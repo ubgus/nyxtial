@@ -172,6 +172,13 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 >
 > Face authentication is opt-in in Nyxtial: `lock.enableFaceAuth` defaults to `false`.
 > Set it to `true` and select a `lock.faceAuthProvider` to enable it.
+>
+> Set `background.desktopClock.enabled` and `background.desktopClock.ambient` to show a
+> backgroundless clock with a localized date. Ambient is click-through except for the
+> missing-wallpaper picker, and it ignores `desktopClock.background`. It chooses light
+> or dark text from the wallpaper's overall brightness; use `desktopClock.invertColors`
+> if the clock's corner needs the opposite. `desktopClock.showResources` optionally adds
+> a single CPU and memory line in Ambient mode.
 
 <details><summary>Example config</summary>
 
@@ -401,6 +408,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "wallpaperEnabled": true,
         "desktopClock": {
             "enabled": false,
+            "ambient": false,
+            "showResources": false,
             "scale": 1.0,
             "position": "bottom-right",
             "invertColors": false,

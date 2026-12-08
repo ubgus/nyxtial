@@ -12,20 +12,29 @@ import qs.utils
 Item {
     id: root
 
+    readonly property rect pickerRect: missingWallpaper.item?.pickerRect ?? Qt.rect(0, 0, 0, 0)
+
     property bool completed
 
     Component.onCompleted: completed = true
 
     Loader {
+        id: missingWallpaper
+
         asynchronous: true
         anchors.fill: parent
 
         active: root.completed && !impl.source
 
         sourceComponent: StyledRect {
+            // Track ancestor coordinates so the input mask follows spacing changes.
+            readonly property rect pickerRect: Qt.rect(pickerRow.x + pickerColumn.x + selectWallButton.x, pickerRow.y + pickerColumn.y + selectWallButton.y, selectWallButton.width, selectWallButton.height)
+
             color: Colours.palette.m3surfaceContainer
 
             Row {
+                id: pickerRow
+
                 anchors.centerIn: parent
                 spacing: Tokens.spacing.largeIncreased
 
@@ -36,6 +45,8 @@ Item {
                 }
 
                 Column {
+                    id: pickerColumn
+
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Tokens.spacing.small
 
@@ -46,6 +57,8 @@ Item {
                     }
 
                     StyledRect {
+                        id: selectWallButton
+
                         implicitWidth: selectWallText.implicitWidth + Tokens.padding.extraLargeIncreased
                         implicitHeight: selectWallText.implicitHeight + Tokens.padding.small
 

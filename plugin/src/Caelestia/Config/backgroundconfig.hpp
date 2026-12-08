@@ -30,6 +30,8 @@ class DesktopClock : public settings::ObjectNode {
     CONFIG_NODE(DesktopClock, settings::ObjectNode)
 
     CONFIG_PROPERTY(bool, enabled, false)
+    CONFIG_PROPERTY(bool, ambient, false)
+    CONFIG_PROPERTY(bool, showResources, false)
     CONFIG_PROPERTY(qreal, scale, 1.0)
     CONFIG_PROPERTY(QString, position, u"bottom-right"_s)
     CONFIG_PROPERTY(bool, invertColors, false)
