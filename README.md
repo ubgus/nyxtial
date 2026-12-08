@@ -145,7 +145,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > - `dashboard`: `homelab.*`, `mediaUpdateInterval`, `resourceUpdateInterval`
 > - `general`: `apps.*`, `battery.*`, `idle.*`, `logo`
 > - `launcher`: `actionPrefix`, `actions`, `enableDangerousActions`, `favouriteApps`, `hiddenApps`, `specialPrefix`, `useFuzzy.*`, `vimKeybinds`
-> - `lock`: `enableFprint`, `enableHowdy`, `maxFprintTries`, `maxHowdyTries`, `triggerHowdyOnWake`
+> - `lock`: `enableFaceAuth`, `enableFprint`, `faceAuthProvider`, `maxFaceAuthTries`, `maxFprintTries`, `triggerFaceAuthOnWake`
 > - `nexus`: `networkRescanInterval`
 > - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
 > - `paths`: `lyricsDir`, `wallpaperDir`
@@ -169,6 +169,9 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > (`"City"` or `"lat,lon"`) to name a place; if it is empty the widget stays blank.
 > `services.weatherIpLookup` is a separate opt-in that asks ipwho.is for an approximate
 > location from your public IP, and is never used as an implicit fallback.
+>
+> Face authentication is opt-in in Nyxtial: `lock.enableFaceAuth` defaults to `false`.
+> Set it to `true` and select a `lock.faceAuthProvider` to enable it.
 
 <details><summary>Example config</summary>
 
@@ -417,7 +420,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "autoHide": true,
             "blur": false,
             "rounding": 1,
-            "spacing": 1
+            "spacing": 1,
+            "centerGap": 0.2
         }
     },
     "bar": {
@@ -733,9 +737,10 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "recolourLogo": true,
         "enableFprint": true,
         "maxFprintTries": 3,
-        "enableHowdy": true,
-        "maxHowdyTries": 3,
-        "triggerHowdyOnWake": true,
+        "enableFaceAuth": false,
+        "faceAuthProvider": "Howdy",
+        "maxFaceAuthTries": 3,
+        "triggerFaceAuthOnWake": true,
         "hideNotifs": false,
         "enableSessionControls": true
     },
