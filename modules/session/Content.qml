@@ -53,6 +53,11 @@ Column {
         active: Config.paths.sessionGif.trim() !== ""
 
         sourceComponent: AnimatedImage {
+            // A configured GIF that can't load (the default user path is
+            // usually empty) falls back to the bundled one instead of a gap.
+            property bool useFallback: false
+            readonly property string configured: Config.paths.sessionGif
+
             width: Tokens.sizes.session.button
             height: Tokens.sizes.session.button
             sourceSize.width: width * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
@@ -60,8 +65,14 @@ Column {
             playing: visible
             asynchronous: true
             speed: Config.general.sessionGifSpeed
-            source: Paths.absolutePath(Config.paths.sessionGif)
+            source: Paths.absolutePath(useFallback ? "root:/assets/nixos-spin.gif" : configured)
             fillMode: AnimatedImage.PreserveAspectFit
+
+            onConfiguredChanged: useFallback = false
+            onStatusChanged: {
+                if (status === AnimatedImage.Error && !useFallback)
+                    useFallback = true;
+            }
         }
     }
 

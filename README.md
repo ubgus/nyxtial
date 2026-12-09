@@ -98,6 +98,13 @@ To set the wallpaper, you can type `>wallpaper` in the launcher to open the wall
 Alternatively, you can also use `caelestia wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
 Use `caelestia wallpaper -h` for more info about this command.
 
+### Session GIF
+
+The session menu shows the GIF at `~/.local/share/caelestia/session.gif`. Copy or symlink any GIF there to use it;
+while that file is missing, the bundled spinning NixOS logo is shown. To read it from somewhere else, set
+`paths.sessionGif` in `~/.config/caelestia/shell.json` (with the Home Manager module, a Nix path such as
+`"${./my.gif}"` works too). Set it to `""` to hide the GIF.
+
 ## Updating
 
 Update the Nyxtial flake input in your Nix configuration, then rebuild your NixOS,
@@ -892,7 +899,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     "paths": {
         "wallpaperDir": "~/Pictures/Wallpapers",
         "lyricsDir": "~/Music/lyrics/",
-        "sessionGif": "root:/assets/kurukuru.gif",
+        "sessionGif": "~/.local/share/caelestia/session.gif",
         "mediaGif": "root:/assets/bongocat.gif",
         "noNotifsPic": "root:/assets/dino.png",
         "lockNoNotifsPic": "root:/assets/dino.png"
@@ -1003,6 +1010,9 @@ which helped me a lot with learning how to use Quickshell.
 Finally, another thank you to all the configs I took inspiration from (only one for now):
 
 - [Axenide/Ax-Shell](https://github.com/Axenide/Ax-Shell)
+
+The NixOS snowflake in `assets/nixos-spin.gif` is by the [NixOS Foundation](https://github.com/NixOS/nixos-artwork),
+licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). `scripts/make-nixos-spin.sh` regenerates it.
 
 ## Stonks 📈
 
