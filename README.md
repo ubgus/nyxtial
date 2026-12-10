@@ -186,6 +186,13 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > or dark text from the wallpaper's overall brightness; use `desktopClock.invertColors`
 > if the clock's corner needs the opposite. `desktopClock.showResources` optionally adds
 > a single CPU and memory line in Ambient mode.
+>
+> Set `notifs.ribbonStyle` to `true` for the Ribbon popup style. It adds a palette-tinted
+> accent, a dedicated app label, and a warning badge for critical notifications. With
+> `appearance.transparency.enabled`, Ribbon draws individual translucent cards with a
+> fine rim and clear gaps between them. Frosting uses Hyprland blur when available;
+> cards stay solid when transparency is off. Classic popups, sidebar history and
+> lock-screen notifications are unchanged.
 
 <details><summary>Example config</summary>
 
@@ -773,7 +780,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "expandThreshold": 20,
         "actionOnClick": false,
         "groupPreviewNum": 3,
-        "openExpanded": false
+        "openExpanded": false,
+        "ribbonStyle": false
     },
     "osd": {
         "enabled": true,

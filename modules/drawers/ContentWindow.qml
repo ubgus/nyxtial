@@ -216,6 +216,8 @@ StyledWindow {
             id: notifsBg
 
             panel: panels.notifications
+            group: root.contentItem.Config.notifs.ribbonStyle ? null : blobGroup
+            visible: group !== null
         }
 
         PanelBg {
@@ -282,7 +284,7 @@ StyledWindow {
                 matrix: osdBg.deformMatrix
             }
             notifications.transform: Matrix4x4 {
-                matrix: notifsBg.deformMatrix
+                matrix: notifsBg.visible ? notifsBg.deformMatrix : Qt.matrix4x4()
             }
             utilities.transform: Matrix4x4 {
                 matrix: utilsBg.deformMatrix

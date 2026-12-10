@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Caelestia.Components
 import Caelestia.Config
+import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -19,11 +20,30 @@ StyledRect {
     readonly property bool hasImage: modelData.image.length > 0
     readonly property bool hasAppIcon: modelData.appIcon.length > 0
     readonly property int bodyTextFormat: /[<*_`#\[\]]/.test(modelData.body) ? Text.MarkdownText : Text.PlainText
-    readonly property int nonAnimHeight: summary.implicitHeight + (root.expanded ? Tokens.spacing.extraSmall * 2 + appName.height + body.height + actions.height + actions.anchors.topMargin : bodyPreview.height) + inner.anchors.margins * 2
+    readonly property bool ribbon: Config.notifs.ribbonStyle
+    readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+    readonly property bool low: modelData.urgency === NotificationUrgency.Low
+    readonly property bool showImage: root.hasImage && (!root.ribbon || root.expanded)
+    readonly property bool showAppLabel: root.ribbon || root.expanded
+    // Match the layered tint without a shared background; stay above the blur cutoff.
+    readonly property real ribbonOpacity: Colours.transparency.enabled ? Math.max(0.76, 0.4 + 0.6 * Colours.transparency.base) : 1
+    readonly property color accent: root.critical ? Colours.palette.m3error : Colours.palette.m3primary
+    readonly property color actionColour: root.ribbon ? Qt.tint(Colours.palette.m3surfaceContainerHighest, Qt.alpha(Colours.palette.m3onSurface, Colours.light ? 0.1 : 0.04)) : root.critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+    readonly property color actionOnColour: !root.ribbon && root.critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
+    readonly property color iconColour: root.critical ? Colours.palette.m3error : root.ribbon || root.low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
+    readonly property color iconOnColour: root.critical ? Colours.palette.m3onError : root.ribbon || root.low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
+    readonly property int nonAnimHeight: {
+        const header = root.showAppLabel ? appName.implicitHeight + Tokens.spacing.extraSmall * 2 : 0;
+        const bodyHeight = root.expanded ? body.height + actions.height + actions.anchors.topMargin : bodyPreview.implicitHeight;
+        const textHeight = header + summary.implicitHeight + bodyHeight;
+        return (root.ribbon ? Math.max(image.height, textHeight) : textHeight) + inner.anchors.margins * 2;
+    }
     property bool expanded: Config.notifs.openExpanded
 
-    color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
-    radius: Tokens.rounding.large
+    color: root.ribbon ? Qt.alpha(Colours.palette.m3surfaceContainerHigh, ribbonOpacity) : root.critical ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+    radius: root.ribbon ? Tokens.rounding.largeIncreased : Tokens.rounding.large
+    border.width: root.ribbon && Colours.transparency.enabled ? 1 : 0
+    border.color: Qt.alpha(Colours.palette.m3onSurface, Colours.light ? 0.14 : 0.18)
 
     implicitHeight: inner.implicitHeight
 
@@ -38,6 +58,18 @@ StyledRect {
         Anim {
             easing: Tokens.anim.emphasizedDecel
         }
+    }
+
+    Rectangle {
+        visible: root.ribbon
+        anchors.left: parent.left
+        anchors.leftMargin: Tokens.spacing.extraSmall
+        anchors.top: parent.top
+        anchors.topMargin: Tokens.padding.large
+        width: 4
+        height: Math.max(0, Math.min(parent.height - Tokens.spacing.medium * 2, Tokens.font.title.medium.pointSize * 2))
+        radius: width / 2
+        color: root.accent
     }
 
     MouseArea {
@@ -95,7 +127,8 @@ StyledRect {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Tokens.padding.medium
+            anchors.margins: root.ribbon ? Tokens.padding.small : Tokens.padding.medium
+            anchors.leftMargin: root.ribbon ? Tokens.padding.large : anchors.margins
 
             implicitHeight: root.nonAnimHeight
 
@@ -107,17 +140,17 @@ StyledRect {
                 id: image
 
                 asynchronous: true
-                active: root.hasImage
+                active: root.showImage
 
                 anchors.left: parent.left
                 anchors.top: parent.top
                 width: TokenConfig.sizes.notifs.image
                 height: TokenConfig.sizes.notifs.image
-                visible: root.hasImage || root.hasAppIcon
+                visible: root.showImage || root.hasAppIcon
 
                 sourceComponent: ClipRect {
                     radius: Tokens.rounding.full
-                    color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.modelData.urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
+                    color: root.iconColour
                     implicitWidth: TokenConfig.sizes.notifs.image
                     implicitHeight: TokenConfig.sizes.notifs.image
 
@@ -139,18 +172,18 @@ StyledRect {
                 id: appIcon
 
                 asynchronous: true
-                active: root.hasAppIcon || !root.hasImage
+                active: root.hasAppIcon || !root.showImage
 
-                anchors.horizontalCenter: root.hasImage ? undefined : image.horizontalCenter
-                anchors.verticalCenter: root.hasImage ? undefined : image.verticalCenter
-                anchors.right: root.hasImage ? image.right : undefined
-                anchors.bottom: root.hasImage ? image.bottom : undefined
+                anchors.horizontalCenter: root.showImage ? undefined : image.horizontalCenter
+                anchors.verticalCenter: root.showImage ? undefined : image.verticalCenter
+                anchors.right: root.showImage ? image.right : undefined
+                anchors.bottom: root.showImage ? image.bottom : undefined
 
                 sourceComponent: StyledRect {
                     radius: Tokens.rounding.full
-                    color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.modelData.urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
-                    implicitWidth: root.hasImage ? Tokens.sizes.notifs.badge : TokenConfig.sizes.notifs.image
-                    implicitHeight: root.hasImage ? Tokens.sizes.notifs.badge : TokenConfig.sizes.notifs.image
+                    color: root.iconColour
+                    implicitWidth: root.showImage ? Tokens.sizes.notifs.badge : TokenConfig.sizes.notifs.image
+                    implicitHeight: root.showImage ? Tokens.sizes.notifs.badge : TokenConfig.sizes.notifs.image
 
                     Loader {
                         id: icon
@@ -166,7 +199,7 @@ StyledRect {
                         sourceComponent: ColouredIcon {
                             anchors.fill: parent
                             source: Quickshell.iconPath(root.modelData.appIcon)
-                            colour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.modelData.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
+                            colour: root.iconOnColour
                             layer.enabled: root.modelData.appIcon.endsWith("symbolic")
                         }
                     }
@@ -179,7 +212,7 @@ StyledRect {
 
                         sourceComponent: MaterialIcon {
                             text: Icons.getNotifIcon(root.modelData.summary, root.modelData.urgency)
-                            color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.modelData.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
+                            color: root.iconOnColour
                             fontStyle: Tokens.font.icon.medium
                         }
                     }
@@ -200,7 +233,7 @@ StyledRect {
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
                     strokeWidth: 2
-                    strokeColor: Colours.palette.m3primary
+                    strokeColor: root.ribbon ? root.accent : Colours.palette.m3primary
 
                     PathAngleArc {
                         id: progressArc
@@ -211,7 +244,7 @@ StyledRect {
                         centerY: progressIndicator.height / 2
 
                         startAngle: -90
-                        sweepAngle: ((root.modelData.hints.value ?? 0) / 100) * 360
+                        sweepAngle: ((root.modelData.hints?.value ?? 0) / 100) * 360
 
                         Behavior on sweepAngle {
                             Anim {
@@ -222,20 +255,43 @@ StyledRect {
                 }
             }
 
+            StyledRect {
+                id: warningBadge
+
+                visible: root.ribbon && root.critical
+                anchors.top: image.top
+                anchors.right: image.right
+                anchors.topMargin: -Tokens.spacing.extraSmall
+                implicitWidth: Tokens.sizes.notifs.badge
+                implicitHeight: Tokens.sizes.notifs.badge
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3errorContainer
+                z: 2
+                Accessible.name: Tr.tr("Critical notification")
+                Accessible.role: Accessible.StaticText
+
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    text: "warning"
+                    color: Colours.palette.m3onErrorContainer
+                    fontStyle: Tokens.font.icon.small
+                }
+            }
+
             StyledText {
                 id: appName
 
                 anchors.top: parent.top
                 anchors.left: image.right
-                anchors.leftMargin: Tokens.spacing.medium
+                anchors.leftMargin: root.ribbon ? Tokens.spacing.small : Tokens.spacing.medium
 
                 animate: true
                 text: appNameMetrics.elidedText
                 maximumLineCount: 1
                 color: Colours.palette.m3onSurfaceVariant
-                font: Tokens.font.label.medium
+                font: root.ribbon ? Tokens.font.label.small : Tokens.font.label.medium
 
-                opacity: root.expanded ? 1 : 0
+                opacity: root.showAppLabel ? 1 : 0
 
                 Behavior on opacity {
                     Anim {
@@ -258,19 +314,23 @@ StyledRect {
 
                 anchors.top: parent.top
                 anchors.left: image.right
-                anchors.leftMargin: Tokens.spacing.medium
+                anchors.leftMargin: root.ribbon ? Tokens.spacing.small : Tokens.spacing.medium
 
                 animate: true
-                text: summaryMetrics.elidedText
+                text: root.ribbon && root.expanded ? root.modelData.summary : summaryMetrics.elidedText
                 maximumLineCount: 1
+                width: root.ribbon ? bodyPreview.width : implicitWidth
                 height: implicitHeight
+                wrapMode: root.ribbon && root.expanded ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
+                elide: root.ribbon ? Text.ElideRight : Text.ElideNone
+                font: root.ribbon ? Tokens.font.title.small : Tokens.font.body.small
 
                 states: State {
-                    name: "expanded"
-                    when: root.expanded
+                    name: "withAppLabel"
+                    when: root.showAppLabel
 
                     PropertyChanges {
-                        summary.maximumLineCount: undefined
+                        summary.maximumLineCount: root.expanded ? (root.ribbon ? 3 : undefined) : 1
                         summary.anchors.topMargin: root.Tokens.spacing.extraSmall
                         bodyPreview.anchors.topMargin: root.Tokens.spacing.extraSmall
                         body.anchors.topMargin: root.Tokens.spacing.extraSmall
@@ -304,7 +364,7 @@ StyledRect {
                 text: root.modelData.summary
                 font: summary.font
                 elide: Text.ElideRight
-                elideWidth: expandBtn.x - time.width - timeSep.width - summary.x - root.Tokens.spacing.small * 3
+                elideWidth: root.ribbon ? bodyPreview.width : expandBtn.x - time.width - timeSep.width - summary.x - root.Tokens.spacing.small * 3
             }
 
             StyledText {
@@ -319,8 +379,8 @@ StyledRect {
                 font: Tokens.font.body.small
 
                 states: State {
-                    name: "expanded"
-                    when: root.expanded
+                    name: "besideApp"
+                    when: root.expanded || root.ribbon
 
                     AnchorChanges {
                         target: timeSep
@@ -359,7 +419,10 @@ StyledRect {
 
                 StateLayer {
                     radius: Tokens.rounding.full
-                    color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                    color: root.critical && !root.ribbon ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                    Accessible.role: Accessible.Button
+                    Accessible.name: root.expanded ? Tr.tr("Collapse notification") : Tr.tr("Expand notification")
+                    Accessible.onPressAction: root.expanded = !root.expanded
                     onClicked: root.expanded = !root.expanded
                 }
 
@@ -393,6 +456,7 @@ StyledRect {
                 animate: true
                 textFormat: root.bodyTextFormat
                 text: bodyPreviewMetrics.elidedText
+                maximumLineCount: root.ribbon ? 1 : undefined
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
 
@@ -408,7 +472,7 @@ StyledRect {
             TextMetrics {
                 id: bodyPreviewMetrics
 
-                text: root.modelData.body
+                text: root.ribbon ? root.modelData.body.replace(/\s+/g, " ").trim() : root.modelData.body
                 font: bodyPreview.font
                 elide: Text.ElideRight
                 elideWidth: bodyPreview.width
@@ -468,8 +532,8 @@ StyledRect {
                     isRound: true
                     shapeMorph: true
                     fillWidth: root.modelData.actions.length === 0
-                    inactiveColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
-                    inactiveOnColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
+                    inactiveColour: root.actionColour
+                    inactiveOnColour: root.actionOnColour
                     icon: "close"
                     padding: Tokens.padding.extraSmall
                     onClicked: root.modelData.close()
@@ -484,8 +548,8 @@ StyledRect {
                         isRound: true
                         shapeMorph: true
                         fillWidth: true
-                        inactiveColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
-                        inactiveOnColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
+                        inactiveColour: root.actionColour
+                        inactiveOnColour: root.actionOnColour
                         text: modelData.text
                         onClicked: modelData.invoke()
 
@@ -503,8 +567,8 @@ StyledRect {
                     isRound: true
                     shapeMorph: true
                     fillWidth: root.modelData.actions.length === 0
-                    inactiveColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
-                    inactiveOnColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
+                    inactiveColour: root.actionColour
+                    inactiveOnColour: root.actionOnColour
                     icon: copyTimer.running ? "inventory" : "content_copy"
                     padding: Tokens.padding.extraSmall
                     onClicked: {
