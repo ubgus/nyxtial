@@ -216,7 +216,7 @@ StyledWindow {
             id: notifsBg
 
             panel: panels.notifications
-            group: root.contentItem.Config.notifs.ribbonStyle ? null : blobGroup
+            group: PopupAppearance.ribbon(root.contentItem.Config.notifs) ? null : blobGroup
             visible: group !== null
         }
 

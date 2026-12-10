@@ -18,6 +18,7 @@ class NotifsConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(bool, actionOnClick, false)
     CONFIG_PROPERTY(int, groupPreviewNum, 3)
     CONFIG_PROPERTY(bool, openExpanded, false)
+    // Per-monitor default; Nexus can override it globally from persistent state.
     CONFIG_PROPERTY(bool, ribbonStyle, false)
 };
 

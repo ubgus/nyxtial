@@ -193,6 +193,13 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > fine rim and clear gaps between them. Frosting uses Hyprland blur when available;
 > cards stay solid when transparency is off. Classic popups, sidebar history and
 > lock-screen notifications are unchanged.
+>
+> Nexus → Notifications → Popup appearance can instead override the style, frosting, and
+> opacity for every monitor. Those overrides live in the shell's persistent state
+> (`~/.local/state/caelestia/state.json`), not in `shell.json`; Reset clears them so each
+> monitor follows its own `notifs.ribbonStyle` again. Frosting is unavailable while
+> transparency is off. Opacity is clamped to at least 68% and just above Hyprland's blur
+> cutoff, and capped at 99% so the frosting stays visible.
 
 <details><summary>Example config</summary>
 

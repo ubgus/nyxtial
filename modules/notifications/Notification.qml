@@ -20,14 +20,16 @@ StyledRect {
     readonly property bool hasImage: modelData.image.length > 0
     readonly property bool hasAppIcon: modelData.appIcon.length > 0
     readonly property int bodyTextFormat: /[<*_`#\[\]]/.test(modelData.body) ? Text.MarkdownText : Text.PlainText
-    readonly property bool ribbon: Config.notifs.ribbonStyle
+    readonly property bool ribbon: PopupAppearance.ribbon(Config.notifs)
     readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
     readonly property bool low: modelData.urgency === NotificationUrgency.Low
     readonly property bool showImage: root.hasImage && (!root.ribbon || root.expanded)
     readonly property bool showAppLabel: root.ribbon || root.expanded
-    // Match the layered tint without a shared background; stay above the blur cutoff.
-    readonly property real ribbonOpacity: Colours.transparency.enabled ? Math.max(0.76, 0.4 + 0.6 * Colours.transparency.base) : 1
+    readonly property bool frosted: PopupAppearance.frosted(Config.notifs)
+    // Keep the tint just above the drawer's compositor blur cutoff.
+    readonly property real ribbonOpacity: PopupAppearance.opacity(Config.notifs)
     readonly property color accent: root.critical ? Colours.palette.m3error : Colours.palette.m3primary
+    readonly property color secondaryTextColour: root.frosted && Colours.light ? Qt.tint(Colours.palette.m3onSurfaceVariant, Qt.alpha(Colours.palette.m3onSurface, 0.65)) : Colours.palette.m3onSurfaceVariant
     readonly property color actionColour: root.ribbon ? Qt.tint(Colours.palette.m3surfaceContainerHighest, Qt.alpha(Colours.palette.m3onSurface, Colours.light ? 0.1 : 0.04)) : root.critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
     readonly property color actionOnColour: !root.ribbon && root.critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
     readonly property color iconColour: root.critical ? Colours.palette.m3error : root.ribbon || root.low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
@@ -42,7 +44,7 @@ StyledRect {
 
     color: root.ribbon ? Qt.alpha(Colours.palette.m3surfaceContainerHigh, ribbonOpacity) : root.critical ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
     radius: root.ribbon ? Tokens.rounding.largeIncreased : Tokens.rounding.large
-    border.width: root.ribbon && Colours.transparency.enabled ? 1 : 0
+    border.width: root.frosted ? 1 : 0
     border.color: Qt.alpha(Colours.palette.m3onSurface, Colours.light ? 0.14 : 0.18)
 
     implicitHeight: inner.implicitHeight
@@ -57,6 +59,24 @@ StyledRect {
     Behavior on x {
         Anim {
             easing: Tokens.anim.emphasizedDecel
+        }
+    }
+
+    Rectangle {
+        visible: root.frosted
+        anchors.fill: parent
+        anchors.margins: root.border.width
+        radius: Math.max(0, root.radius - root.border.width)
+
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: Qt.alpha("white", Colours.light ? 0.25 : 0.16)
+            }
+            GradientStop {
+                position: 0.44
+                color: "transparent"
+            }
         }
     }
 
@@ -288,7 +308,7 @@ StyledRect {
                 animate: true
                 text: appNameMetrics.elidedText
                 maximumLineCount: 1
-                color: Colours.palette.m3onSurfaceVariant
+                color: root.secondaryTextColour
                 font: root.ribbon ? Tokens.font.label.small : Tokens.font.label.medium
 
                 opacity: root.showAppLabel ? 1 : 0
@@ -375,7 +395,7 @@ StyledRect {
                 anchors.leftMargin: Tokens.spacing.small
 
                 text: "•"
-                color: Colours.palette.m3onSurfaceVariant
+                color: root.secondaryTextColour
                 font: Tokens.font.body.small
 
                 states: State {
@@ -403,7 +423,7 @@ StyledRect {
                 animate: true
                 horizontalAlignment: Text.AlignLeft
                 text: root.modelData.timeStr
-                color: Colours.palette.m3onSurfaceVariant
+                color: root.secondaryTextColour
                 font: Tokens.font.body.small
             }
 
@@ -457,7 +477,7 @@ StyledRect {
                 textFormat: root.bodyTextFormat
                 text: bodyPreviewMetrics.elidedText
                 maximumLineCount: root.ribbon ? 1 : undefined
-                color: Colours.palette.m3onSurfaceVariant
+                color: root.secondaryTextColour
                 font: Tokens.font.body.small
 
                 opacity: root.expanded ? 0 : 1
@@ -489,7 +509,7 @@ StyledRect {
                 animate: true
                 textFormat: root.bodyTextFormat
                 text: root.modelData.body
-                color: Colours.palette.m3onSurfaceVariant
+                color: root.secondaryTextColour
                 font: Tokens.font.body.small
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 height: text ? implicitHeight : 0

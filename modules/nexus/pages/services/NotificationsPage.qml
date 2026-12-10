@@ -2,7 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.State
 import qs.components.controls
+import qs.services
+import qs.utils
 import qs.modules.nexus.common
 
 PageBase {
@@ -17,6 +20,18 @@ PageBase {
         MenuItem {
             text: Tr.trCtx("Off", "show notifications over fullscreen apps")
             icon: "notifications_off"
+        }
+    ]
+
+    // Popup style, ordered to match PopupAppearance.ribbon
+    readonly property list<MenuItem> popupStyleItems: [
+        MenuItem {
+            text: Tr.tr("Classic")
+            icon: "notifications"
+        },
+        MenuItem {
+            text: Tr.tr("Ribbon")
+            icon: "view_agenda"
         }
     ]
 
@@ -95,6 +110,50 @@ PageBase {
             to: 10
             stepSize: 1
             onMoved: v => GlobalConfig.notifs.groupPreviewNum = Math.round(v)
+        }
+
+        // Popup appearance
+        SectionHeader {
+            text: Tr.tr("Popup appearance")
+        }
+
+        SelectRow {
+            first: true
+            label: Tr.tr("Style")
+            subtext: Tr.tr("Choosing a style overrides all monitors")
+            menuItems: root.popupStyleItems
+            active: root.popupStyleItems[PopupAppearance.ribbon(Config.notifs) ? 1 : 0]
+            onSelected: item => PersistentState.popupRibbonStyle = root.popupStyleItems.indexOf(item)
+        }
+
+        ToggleRow {
+            text: Tr.tr("Frosted glass")
+            subtext: !PopupAppearance.transparencyEnabled ? Tr.tr("Requires shell transparency") : !PopupAppearance.ribbon(Config.notifs) ? Tr.tr("Available with the Ribbon style") : PopupAppearance.minOpacity > PopupAppearance.maxOpacity ? Tr.tr("Shell opacity is too high for frosted popups") : Tr.tr("Tint and blur behind Ribbon cards")
+            checked: PopupAppearance.frosted(Config.notifs)
+            disabled: !PopupAppearance.frostAvailable(Config.notifs)
+            onToggled: PersistentState.popupFrosted = checked ? 1 : 0
+        }
+
+        SliderRow {
+            last: true
+            label: Tr.tr("Glass opacity")
+            valueLabel: enabled ? Strings.percentOne(PopupAppearance.opacity(Config.notifs)) : "—"
+            valueColour: Colours.palette.m3onSurface
+            value: PopupAppearance.opacityPosition(Config.notifs)
+            enabled: PopupAppearance.frosted(Config.notifs)
+            opacity: enabled ? 1 : 0.55
+            onMoved: v => PersistentState.popupOpacity = PopupAppearance.opacityFromPosition(v)
+        }
+
+        RowButton {
+            Layout.topMargin: Tokens.spacing.small
+            first: true
+            last: true
+            icon: "restart_alt"
+            text: Tr.tr("Reset to defaults")
+            subtext: Tr.tr("Remove popup overrides")
+            disabled: !PopupAppearance.hasOverrides
+            onClicked: PopupAppearance.reset()
         }
 
         // Toasts

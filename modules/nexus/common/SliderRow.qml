@@ -14,6 +14,7 @@ ConnectedRect {
     property alias icon: icon.text
     property alias label: label.text
     property alias valueLabel: valueLabel.text
+    property alias valueColour: valueLabel.color
     property real value
 
     signal moved(value: real)
@@ -32,6 +33,7 @@ ConnectedRect {
         MaterialIcon {
             id: icon
 
+            visible: text.length > 0
             color: Colours.palette.m3onSurfaceVariant
             fontStyle: Tokens.font.icon.medium
         }
