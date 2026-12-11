@@ -84,7 +84,8 @@ Singleton {
 
     function reloadHyprRules(): void {
         const rule = `eval hl.layer_rule({ match = { namespace = "caelestia-drawers" }, %1 = %2 })`;
-        Hypr.extras.batchMessage([rule.arg("blur").arg(transparency.enabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03))]);
+        const ribbonRule = `eval hl.layer_rule({ match = { namespace = "caelestia-ribbon-popups" }, %1 = %2 })`;
+        Hypr.extras.batchMessage([rule.arg("blur").arg(transparency.enabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03)), ribbonRule.arg("blur").arg(transparency.enabled), ribbonRule.arg("ignore_alpha").arg(0.02)]);
     }
 
     function requestReloadHyprRules(): void {

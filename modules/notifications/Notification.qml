@@ -26,10 +26,10 @@ StyledRect {
     readonly property bool showImage: root.hasImage && (!root.ribbon || root.expanded)
     readonly property bool showAppLabel: root.ribbon || root.expanded
     readonly property bool frosted: PopupAppearance.frosted(Config.notifs)
-    // Keep the tint just above the drawer's compositor blur cutoff.
+    // The popup surface sets its own blur cutoff.
     readonly property real ribbonOpacity: PopupAppearance.opacity(Config.notifs)
     readonly property color accent: root.critical ? Colours.palette.m3error : Colours.palette.m3primary
-    readonly property color secondaryTextColour: root.frosted && Colours.light ? Qt.tint(Colours.palette.m3onSurfaceVariant, Qt.alpha(Colours.palette.m3onSurface, 0.65)) : Colours.palette.m3onSurfaceVariant
+    readonly property color secondaryTextColour: root.frosted && Colours.light ? Qt.tint(Colours.palette.m3onSurfaceVariant, Qt.alpha(Colours.palette.m3onSurface, 0.85)) : Colours.palette.m3onSurfaceVariant
     readonly property color actionColour: root.ribbon ? Qt.tint(Colours.palette.m3surfaceContainerHighest, Qt.alpha(Colours.palette.m3onSurface, Colours.light ? 0.1 : 0.04)) : root.critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
     readonly property color actionOnColour: !root.ribbon && root.critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
     readonly property color iconColour: root.critical ? Colours.palette.m3error : root.ribbon || root.low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
@@ -45,7 +45,7 @@ StyledRect {
     color: root.ribbon ? Qt.alpha(Colours.palette.m3surfaceContainerHigh, ribbonOpacity) : root.critical ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
     radius: root.ribbon ? Tokens.rounding.largeIncreased : Tokens.rounding.large
     border.width: root.frosted ? 1 : 0
-    border.color: Qt.alpha(Colours.palette.m3onSurface, Colours.light ? 0.14 : 0.18)
+    border.color: Qt.alpha(Colours.palette.m3onSurface, root.frosted ? (Colours.light ? 0.24 : 0.28) : Colours.light ? 0.14 : 0.18)
 
     implicitHeight: inner.implicitHeight
 
@@ -71,10 +71,10 @@ StyledRect {
         gradient: Gradient {
             GradientStop {
                 position: 0
-                color: Qt.alpha("white", Colours.light ? 0.25 : 0.16)
+                color: Qt.alpha("white", Colours.light ? 0.55 : 0.36)
             }
             GradientStop {
-                position: 0.44
+                position: Math.min(0.5, 6 / Math.max(1, root.height))
                 color: "transparent"
             }
         }

@@ -58,7 +58,8 @@ Region {
     R {
         panel: root.panels.notifications
         y: 0
-        height: panel.height + root.borderThickness
+        // Ribbon popups live in their own surface; keep the placeholder mask empty.
+        height: root.win.ribbon ? 0 : panel.height + root.borderThickness
     }
 
     R {

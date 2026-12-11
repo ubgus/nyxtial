@@ -9,6 +9,8 @@ Item {
     property alias osdPanel: content.osdPanel
     property alias sessionPanel: content.sessionPanel
     property alias utilitiesPanel: content.utilitiesPanel
+    property Item host
+    readonly property alias content: content
 
     visible: height > 0
     anchors.topMargin: -5
@@ -18,6 +20,7 @@ Item {
     Content {
         id: content
 
+        parent: root.host ?? root
         anchors.topMargin: -root.anchors.topMargin
         screenState: root.screenState
     }

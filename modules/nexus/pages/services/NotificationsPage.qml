@@ -128,7 +128,7 @@ PageBase {
 
         ToggleRow {
             text: Tr.tr("Frosted glass")
-            subtext: !PopupAppearance.transparencyEnabled ? Tr.tr("Requires shell transparency") : !PopupAppearance.ribbon(Config.notifs) ? Tr.tr("Available with the Ribbon style") : PopupAppearance.minOpacity > PopupAppearance.maxOpacity ? Tr.tr("Shell opacity is too high for frosted popups") : Tr.tr("Tint and blur behind Ribbon cards")
+            subtext: !PopupAppearance.transparencyEnabled ? Tr.tr("Requires shell transparency") : !PopupAppearance.ribbon(Config.notifs) ? Tr.tr("Available with the Ribbon style") : Tr.tr("Tint and blur behind Ribbon cards")
             checked: PopupAppearance.frosted(Config.notifs)
             disabled: !PopupAppearance.frostAvailable(Config.notifs)
             onToggled: PersistentState.popupFrosted = checked ? 1 : 0

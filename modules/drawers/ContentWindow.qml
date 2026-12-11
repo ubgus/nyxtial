@@ -31,6 +31,9 @@ StyledWindow {
         return hasFullscreenOnNormalWs;
     }
 
+    readonly property bool ribbon: PopupAppearance.ribbon(contentItem.Config.notifs)
+    readonly property int windowLayer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (specialWs && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+
     property real fsTransitionProg: hasFullscreen ? 1 : 0
     readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
     readonly property real borderThickness: contentItem.Config.border.thickness * (1 - fsTransitionProg)
@@ -63,7 +66,7 @@ StyledWindow {
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (specialWs && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: root.windowLayer
     WlrLayershell.keyboardFocus: screenState.launcher || screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: hasFullscreen ? emptyRegion : regions
@@ -86,8 +89,8 @@ StyledWindow {
 
         x: panels.notifications.x + bar.implicitWidth
         y: panels.notifications.y + root.borderThickness
-        width: panels.notifications.width
-        height: panels.notifications.height
+        width: root.ribbon ? 0 : panels.notifications.width
+        height: root.ribbon ? 0 : panels.notifications.height
 
         Region {
             x: root.width - width
@@ -119,7 +122,7 @@ StyledWindow {
                 return true;
             return false;
         }
-        windows: [root]
+        windows: ribbonPopups.visible ? [root, ribbonPopups] : [root]
         onCleared: {
             root.screenState.launcher = false;
             root.screenState.session = false;
@@ -264,6 +267,7 @@ StyledWindow {
             screenState: root.screenState
             bar: bar
             borderThickness: root.borderThickness
+            notificationHost: root.ribbon ? ribbonHost : null
 
             utilities.horizontalStretch: (sidebarBg.rawDeformMatrix.m11 - 1) / 2 + 1
             utilities.deformMatrix: utilsBg.rawDeformMatrix
@@ -330,6 +334,37 @@ StyledWindow {
         screen: root.screen
         slot: "panels"
         component: panels
+    }
+
+    StyledWindow {
+        id: ribbonPopups
+
+        screen: root.screen
+        name: "ribbon-popups"
+        visible: root.ribbon && (Notifs.popups.length > 0 || panels.notifications.height > 0)
+
+        WlrLayershell.exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: root.windowLayer
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+        anchors.top: true
+        anchors.bottom: true
+        anchors.left: true
+        anchors.right: true
+
+        mask: Region {
+            item: panels.notifications.content
+        }
+
+        // Mirror the drawer placeholder so reparenting preserves the viewport.
+        Item {
+            id: ribbonHost
+
+            x: panels.x + panels.notifications.x
+            y: panels.y + panels.notifications.y
+            width: panels.notifications.width
+            height: panels.notifications.height
+        }
     }
 
     component PanelBg: BlobRect {

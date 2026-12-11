@@ -20,6 +20,7 @@ Item {
     required property ScreenState screenState
     required property Bar.BarWrapper bar
     required property real borderThickness
+    property Item notificationHost
 
     readonly property alias osd: osd
     readonly property alias osdWrapper: osdWrapper
@@ -69,6 +70,7 @@ Item {
         osdPanel: osdWrapper
         sessionPanel: sessionWrapper
         utilitiesPanel: utilities
+        host: root.notificationHost
 
         anchors.top: parent.top
         anchors.right: parent.right

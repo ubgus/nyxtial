@@ -190,16 +190,16 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > Set `notifs.ribbonStyle` to `true` for the Ribbon popup style. It adds a palette-tinted
 > accent, a dedicated app label, and a warning badge for critical notifications. With
 > `appearance.transparency.enabled`, Ribbon draws individual translucent cards with a
-> fine rim and clear gaps between them. Frosting uses Hyprland blur when available;
-> cards stay solid when transparency is off. Classic popups, sidebar history and
-> lock-screen notifications are unchanged.
+> narrow highlight and clear gaps between them. The dedicated `caelestia-ribbon-popups`
+> layer keeps Hyprland's blur cutoff independent of the drawer. Cards stay solid when
+> transparency is off. Classic popups, sidebar history and lock-screen notifications
+> are unchanged.
 >
 > Nexus → Notifications → Popup appearance can instead override the style, frosting, and
 > opacity for every monitor. Those overrides live in the shell's persistent state
 > (`~/.local/state/caelestia/state.json`), not in `shell.json`; Reset clears them so each
 > monitor follows its own `notifs.ribbonStyle` again. Frosting is unavailable while
-> transparency is off. Opacity is clamped to at least 68% and just above Hyprland's blur
-> cutoff, and capped at 99% so the frosting stays visible.
+> transparency is off. Frosted cards default to 56% opacity, adjustable up to 99%.
 
 <details><summary>Example config</summary>
 

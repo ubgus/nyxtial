@@ -10,8 +10,8 @@ Singleton {
     readonly property bool transparencyEnabled: Colours.transparency.enabled
     readonly property bool hasOverrides: PersistentState.popupRibbonStyle !== -1 || PersistentState.popupFrosted !== -1 || PersistentState.popupOpacity !== -1
 
-    // Stay above the compositor's blur cutoff, and keep frosting visible.
-    readonly property real minOpacity: Math.max(0.68, Colours.transparency.base + 0.015)
+    // The popup surface sets its own blur cutoff, so the glass can stay clear.
+    readonly property real minOpacity: 0.56
     readonly property real maxOpacity: 0.99
 
     function ribbon(config: var): bool {
@@ -21,7 +21,7 @@ Singleton {
     }
 
     function frostAvailable(config: var): bool {
-        return root.transparencyEnabled && root.ribbon(config) && root.minOpacity <= root.maxOpacity;
+        return root.transparencyEnabled && root.ribbon(config);
     }
 
     function frosted(config: var): bool {
