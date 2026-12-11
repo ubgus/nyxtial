@@ -185,7 +185,11 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > missing-wallpaper picker, and it ignores `desktopClock.background`. It chooses light
 > or dark text from the wallpaper's overall brightness; use `desktopClock.invertColors`
 > if the clock's corner needs the opposite. `desktopClock.showResources` optionally adds
-> a single CPU and memory line in Ambient mode.
+> a single CPU and memory line in Ambient mode. `desktopClock.ambientFont` selects the
+> digits and colon: `Oxanium` (default), `Dela Gothic One`, `Rubik Glitch`,
+> `Rampart One`, or `Yuji Boku` load a bundled digit-only subset lazily; any other
+> value is treated as an installed font family. The date and AM/PM text keep the normal
+> clock font, and the Classic clock is unaffected.
 >
 > Set `notifs.ribbonStyle` to `true` for the Ribbon popup style. It adds a palette-tinted
 > accent, a dedicated app label, and a warning badge for critical notifications. With
@@ -430,6 +434,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "desktopClock": {
             "enabled": false,
             "ambient": false,
+            "ambientFont": "Oxanium",
             "showResources": false,
             "scale": 1.0,
             "position": "bottom-right",

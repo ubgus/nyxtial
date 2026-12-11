@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Services
@@ -16,6 +17,15 @@ Item {
     readonly property real clockScale: Config.background.desktopClock.scale
     readonly property bool showResources: Config.background.desktopClock.showResources
     readonly property string position: Config.background.desktopClock.position
+    readonly property string ambientFont: Config.background.desktopClock.ambientFont || "Oxanium"
+    readonly property var bundledFonts: ({
+            "Oxanium": "ambient-clock-fonts/Oxanium.ttf",
+            "Dela Gothic One": "ambient-clock-fonts/DelaGothicOne.ttf",
+            "Rubik Glitch": "ambient-clock-fonts/RubikGlitch.ttf",
+            "Rampart One": "ambient-clock-fonts/RampartOne.ttf",
+            "Yuji Boku": "ambient-clock-fonts/YujiBoku.ttf"
+        })
+    readonly property string bundledFontSource: Object.prototype.hasOwnProperty.call(bundledFonts, ambientFont) ? bundledFonts[ambientFont] : ""
     readonly property int alignment: position.endsWith("-left") ? Qt.AlignLeft : position.endsWith("-right") ? Qt.AlignRight : Qt.AlignHCenter
     readonly property bool brightBackground: Colours.wallLuminance > 0.52
     readonly property bool darkText: brightBackground !== Config.background.desktopClock.invertColors
@@ -23,7 +33,7 @@ Item {
     readonly property color textColour: Qt.hsla(accent.hslHue, Math.min(accent.hslSaturation, 0.30), darkText ? 0.13 : 0.93, 0.96)
     readonly property color dateColour: Qt.alpha(textColour, 0.9)
     readonly property color haloColour: darkText ? "white" : "black"
-    readonly property font clockFont: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 3 * clockScale).weight(Font.Medium).build()
+    readonly property font clockFont: Tokens.font.clock.family(ambientFontLoader.name || ambientFont).size(Tokens.font.headline.medium.pointSize * 3 * clockScale).weight(Font.Medium).build()
     readonly property font dateFont: Tokens.font.clock.size(Tokens.font.title.medium.pointSize * 0.9 * clockScale).build()
     readonly property font amPmFont: Tokens.font.clock.size(Tokens.font.title.medium.pointSize * 0.8 * clockScale).weight(Font.Medium).build()
     readonly property font resourceFont: Tokens.font.body.builders.small.scale(clockScale).build()
@@ -138,6 +148,12 @@ Item {
                 }
             }
         }
+    }
+
+    FontLoader {
+        id: ambientFontLoader
+
+        source: root.bundledFontSource ? Quickshell.shellPath(`assets/${root.bundledFontSource}`) : ""
     }
 
     TextMetrics {
