@@ -63,19 +63,34 @@ StyledRect {
     }
 
     Rectangle {
+        id: glassEdges
+
         visible: root.frosted
         anchors.fill: parent
         anchors.margins: root.border.width
         radius: Math.max(0, root.radius - root.border.width)
 
+        // Keep the edge treatment inside the card so the gaps stay clear.
         gradient: Gradient {
             GradientStop {
                 position: 0
-                color: Qt.alpha("white", Colours.light ? 0.55 : 0.36)
+                color: Qt.alpha("white", Colours.light ? 0.85 : 0.64)
             }
             GradientStop {
-                position: Math.min(0.5, 6 / Math.max(1, root.height))
-                color: "transparent"
+                position: Math.min(0.12, 2 / Math.max(1, glassEdges.height))
+                color: Qt.alpha("white", Colours.light ? 0.49 : 0.34)
+            }
+            GradientStop {
+                position: Math.min(0.4, 7 / Math.max(1, glassEdges.height))
+                color: Qt.alpha("white", 0)
+            }
+            GradientStop {
+                position: Math.max(0.6, 1 - 11 / Math.max(1, glassEdges.height))
+                color: Qt.alpha("black", 0)
+            }
+            GradientStop {
+                position: 1
+                color: Qt.alpha("black", Colours.light ? 0.22 : 0.35)
             }
         }
     }
