@@ -1,4 +1,5 @@
 {
+  rev,
   lib,
   stdenv,
   makeWrapper,
@@ -29,6 +30,7 @@
   ninja,
   pkg-config,
   caelestia-cli,
+  caelestia-lib,
   m3shapes,
   debug ? false,
   withCli ? false,
@@ -36,7 +38,7 @@
 }: let
   version = "1.0.0";
 
-  qs = quickshell.withModules [qt6.qtimageformats qt6.qtmultimedia m3shapes];
+  qs = quickshell.withModules [qt6.qtimageformats qt6.qtmultimedia caelestia-lib m3shapes];
 
   runtimeDeps =
     [
@@ -65,6 +67,8 @@
 
   cmakeVersionFlags = [
     (lib.cmakeFeature "VERSION" version)
+    (lib.cmakeFeature "GIT_REVISION" rev)
+    (lib.cmakeFeature "DISTRIBUTOR" "nix-flake")
   ];
 
   plugin = stdenv.mkDerivation {
@@ -76,7 +80,7 @@
     };
 
     nativeBuildInputs = [cmake ninja pkg-config];
-    buildInputs = [qt6.qtbase qt6.qtdeclarative qt6.qtmultimedia qt6.qtshadertools libqalculate pipewire aubio libcava fftw lm_sensors];
+    buildInputs = [caelestia-lib qt6.qtbase qt6.qtdeclarative qt6.qtmultimedia qt6.qtshadertools libqalculate pipewire aubio libcava fftw lm_sensors];
 
     dontWrapQtApps = true;
     cmakeFlags =
@@ -124,6 +128,8 @@ in
         --set CAELESTIA_XKB_RULES_PATH ${xkeyboard-config}/share/xkeyboard-config-2/rules/base.lst \
         --add-flags "-p $out/share/caelestia-shell"
 
+      mkdir -p $out/share/caelestia
+      ln -s ${plugin}/share/caelestia/components $out/share/caelestia/components
     '';
 
     passthru = {

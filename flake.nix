@@ -13,6 +13,12 @@
       url = "github:caelestia-dots/cli";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.caelestia-shell.follows = "";
+      inputs.caelestia-lib.follows = "caelestia-lib";
+    };
+
+    caelestia-lib = {
+      url = "github:caelestia-dots/lib";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     m3shapes = {
@@ -38,12 +44,14 @@
       pkgs = pkgsOf.${system};
     in rec {
       caelestia-shell = pkgs.callPackage ./nix {
+        rev = self.rev or self.dirtyRev or "unknown";
         stdenv = pkgs.clangStdenv;
         quickshell = inputs.quickshell.packages.${system}.default.override {
           withX11 = false;
           withI3 = false;
         };
         caelestia-cli = inputs.caelestia-cli.packages.${system}.default;
+        caelestia-lib = inputs.caelestia-lib.packages.${system}.default;
         m3shapes = inputs.m3shapes.packages.${system}.default;
       };
       with-cli = caelestia-shell.override {withCli = true;};
@@ -59,7 +67,7 @@
       in
         mkShell {
           inputsFrom = [shell shell.plugin];
-          packages = with pkgs; [clazy fish material-symbols rubik nerd-fonts.caskaydia-cove];
+          packages = with pkgs; [clazy material-symbols rubik nerd-fonts.caskaydia-cove];
           CAELESTIA_XKB_RULES_PATH = "${pkgs.xkeyboard-config}/share/xkeyboard-config-2/rules/base.lst";
         };
     });

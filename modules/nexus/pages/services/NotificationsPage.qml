@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.State
 import qs.components.controls
 import qs.services
@@ -138,7 +139,7 @@ PageBase {
             last: true
             label: Tr.tr("Glass opacity")
             valueLabel: enabled ? Strings.percentOne(PopupAppearance.opacity(Config.notifs)) : "—"
-            valueColour: Colours.palette.m3onSurface
+            valueColour: Colours.palette.onSurface
             value: PopupAppearance.opacityPosition(Config.notifs)
             enabled: PopupAppearance.frosted(Config.notifs)
             opacity: enabled ? 1 : 0.55

@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -31,14 +32,14 @@ ColumnLayout {
         }
 
         StyledRect {
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             radius: Tokens.rounding.medium
 
             implicitWidth: moveToWsIcon.implicitWidth + Tokens.padding.small
             implicitHeight: moveToWsIcon.implicitHeight + Tokens.padding.extraSmall
 
             StateLayer {
-                color: Colours.palette.m3onPrimary
+                color: Colours.palette.onPrimary
                 onClicked: root.moveToWsExpanded = !root.moveToWsExpanded
             }
 
@@ -49,7 +50,7 @@ ColumnLayout {
 
                 animate: true
                 text: root.moveToWsExpanded ? "expand_more" : "keyboard_arrow_right"
-                color: Colours.palette.m3onPrimary
+                color: Colours.palette.onPrimary
                 fontStyle: Tokens.font.icon.large
             }
         }
@@ -100,8 +101,8 @@ ColumnLayout {
                     Hypr.dispatch(`hl.dsp.window.move({ window = "address:0x${root.client?.address}", workspace = "${wsId}", follow = true })`);
                 }
 
-                color: isCurrent ? Colours.tPalette.m3surfaceContainerHighest : Colours.palette.m3tertiaryContainer
-                textColor: isCurrent ? Colours.palette.m3onSurface : Colours.palette.m3onTertiaryContainer
+                color: isCurrent ? Colours.tPalette.surfaceContainerHighest : Colours.palette.tertiaryContainer
+                textColor: isCurrent ? Colours.palette.onSurface : Colours.palette.onTertiaryContainer
                 text: wsId
                 disabled: isCurrent
             }
@@ -166,7 +167,7 @@ ColumnLayout {
     }
 
     component WButton: StyledRect {
-        property color textColor: Colours.palette.m3onSurface
+        property color textColor: Colours.palette.onSurface
         property alias disabled: stateLayer.disabled
         property alias text: label.text
 

@@ -1,13 +1,13 @@
 pragma Singleton
 
 import Quickshell
+import Caelestia.Config
 import Caelestia.State
-import qs.services
 
 Singleton {
     id: root
 
-    readonly property bool transparencyEnabled: Colours.transparency.enabled
+    readonly property bool transparencyEnabled: Tokens.transparency.enabled && Tokens.transparency.blurEnabled
     readonly property bool hasOverrides: PersistentState.popupRibbonStyle !== -1 || PersistentState.popupFrosted !== -1 || PersistentState.popupOpacity !== -1
 
     // The popup surface sets its own blur cutoff, so the glass can stay clear.

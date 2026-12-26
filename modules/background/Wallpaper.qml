@@ -3,17 +3,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Models
+import Caelestia.Scheme
 import qs.components
 import qs.components.filedialog
 import qs.components.widgets
-import qs.services
-import qs.utils
 
 Item {
     id: root
 
     readonly property rect pickerRect: missingWallpaper.item?.pickerRect ?? Qt.rect(0, 0, 0, 0)
 
+    property bool playing: true
     property bool completed
 
     Component.onCompleted: completed = true
@@ -30,7 +31,7 @@ Item {
             // Track ancestor coordinates so the input mask follows spacing changes.
             readonly property rect pickerRect: Qt.rect(pickerRow.x + pickerColumn.x + selectWallButton.x, pickerRow.y + pickerColumn.y + selectWallButton.y, selectWallButton.width, selectWallButton.height)
 
-            color: Colours.palette.m3surfaceContainer
+            color: Colours.palette.surfaceContainer
 
             Row {
                 id: pickerRow
@@ -40,7 +41,7 @@ Item {
 
                 MaterialIcon {
                     text: "sentiment_stressed"
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     fontStyle: Tokens.font.icon.builders.extraLarge.scale(5).build()
                 }
 
@@ -52,7 +53,7 @@ Item {
 
                     StyledText {
                         text: Tr.tr("Wallpaper missing?")
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.builders.large.size(28 * 2).weight(Font.Bold).build()
                     }
 
@@ -63,20 +64,19 @@ Item {
                         implicitHeight: selectWallText.implicitHeight + Tokens.padding.small
 
                         radius: Tokens.rounding.full
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
 
                         FileDialog {
                             id: dialog
 
                             title: Tr.tr("Select a wallpaper")
-                            filterLabel: Tr.tr("Image files")
-                            filters: Images.validImageExtensions
+                            filters: FileSystemModel.Images
                             onAccepted: path => Wallpapers.setWallpaper(path)
                         }
 
                         StateLayer {
                             radius: parent.radius
-                            color: Colours.palette.m3onPrimary
+                            color: Colours.palette.onPrimary
                             onClicked: dialog.open()
                         }
 
@@ -86,7 +86,7 @@ Item {
                             anchors.centerIn: parent
 
                             text: Tr.tr("Set it now!")
-                            color: Colours.palette.m3onPrimary
+                            color: Colours.palette.onPrimary
                             font: Tokens.font.body.large
                         }
                     }
@@ -99,5 +99,6 @@ Item {
         id: impl
 
         anchors.fill: parent
+        playing: root.playing
     }
 }

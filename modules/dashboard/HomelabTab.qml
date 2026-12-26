@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -17,7 +18,7 @@ Item {
         id: card
 
         anchors.centerIn: parent
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.extraLarge
 
         // Same card geometry as the Performance tab for visual continuity.
@@ -36,7 +37,7 @@ Item {
 
                 MaterialIcon {
                     text: "lan"
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     fontStyle: Tokens.font.icon.medium
                 }
 
@@ -66,8 +67,8 @@ Item {
                         color: {
                             const s = entry.entryStatus;
                             if (!s.checked)
-                                return Colours.palette.m3outline;
-                            return s.up ? Colours.palette.m3primary : Colours.palette.m3error;
+                                return Colours.palette.outline;
+                            return s.up ? Colours.palette.primary : Colours.palette.error;
                         }
                     }
 
@@ -86,7 +87,7 @@ Item {
                             return s.checked ? s.ms + " ms" : "...";
                         }
                         font: Tokens.font.body.small
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                     }
                 }
             }

@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
-import qs.services
 
 Item {
     id: root
@@ -38,7 +38,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Colours.tPalette.m3surfaceContainer.a * (Colours.transparency.enabled ? 0.8 : 1))
+                color: Qt.alpha(Colours.tPalette.surfaceContainer, Colours.tPalette.surfaceContainer.a * (Tokens.transparency.enabled ? 0.8 : 1))
                 radius: Tokens.rounding.extraLarge
                 clip: true
 
@@ -51,7 +51,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: buttons.implicitHeight
 
-                color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Colours.tPalette.m3surfaceContainer.a * (Colours.transparency.enabled ? 0.8 : 1))
+                color: Qt.alpha(Colours.tPalette.surfaceContainer, Colours.tPalette.surfaceContainer.a * (Tokens.transparency.enabled ? 0.8 : 1))
                 radius: Tokens.rounding.extraLarge
 
                 Buttons {

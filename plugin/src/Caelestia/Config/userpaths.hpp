@@ -14,8 +14,6 @@ class UserPaths : public settings::ObjectNode {
     CONFIG_NODE(UserPaths, settings::ObjectNode)
 
     CONFIG_GLOBAL_PROPERTY(
-        QString, wallpaperDir, QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + u"/Wallpapers"_s)
-    CONFIG_GLOBAL_PROPERTY(
         QString, lyricsDir, QStandardPaths::writableLocation(QStandardPaths::MusicLocation) + u"/Lyrics/"_s)
     // Drop a GIF here to replace the session one without touching the config;
     // while it is missing the session panel shows root:/assets/nixos-spin.gif.

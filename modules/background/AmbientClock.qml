@@ -6,6 +6,8 @@ import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Multimedia
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.services
@@ -27,9 +29,9 @@ Item {
         })
     readonly property string bundledFontSource: Object.prototype.hasOwnProperty.call(bundledFonts, ambientFont) ? bundledFonts[ambientFont] : ""
     readonly property int alignment: position.endsWith("-left") ? Qt.AlignLeft : position.endsWith("-right") ? Qt.AlignRight : Qt.AlignHCenter
-    readonly property bool brightBackground: Colours.wallLuminance > 0.52
+    readonly property bool brightBackground: analyser.luminance > 0.52
     readonly property bool darkText: brightBackground !== Config.background.desktopClock.invertColors
-    readonly property color accent: Colours.palette.m3primary
+    readonly property color accent: Colours.palette.primary
     readonly property color textColour: Qt.hsla(accent.hslHue, Math.min(accent.hslSaturation, 0.30), darkText ? 0.13 : 0.93, 0.96)
     readonly property color dateColour: Qt.alpha(textColour, 0.9)
     readonly property color haloColour: darkText ? "white" : "black"
@@ -148,6 +150,12 @@ Item {
                 }
             }
         }
+    }
+
+    VisualAnalyser {
+        id: analyser
+
+        source: Wallpapers.current
     }
 
     FontLoader {

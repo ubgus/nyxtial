@@ -21,6 +21,7 @@ Item {
     required property Bar.BarWrapper bar
     required property real borderThickness
     property Item notificationHost
+    required property bool fullscreen
 
     readonly property alias osd: osd
     readonly property alias osdWrapper: osdWrapper
@@ -66,6 +67,7 @@ Item {
         id: notifications
 
         screenState: root.screenState
+        fullscreen: root.fullscreen
         sidebarPanel: sidebar
         osdPanel: osdWrapper
         sessionPanel: sessionWrapper
